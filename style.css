@@ -323,3 +323,89 @@ dl { margin: 0; }
   font-weight: 600;
   cursor: pointer;
 }
+
+/* 인원별 계산 */
+.per-person {
+  margin-top: 14px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #fff;
+}
+
+.per-person-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.per-person-note {
+  margin: 3px 0 0;
+  color: var(--sub);
+  font-size: 12.5px;
+}
+
+.people-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  color: var(--sub);
+  font-size: 13px;
+}
+
+.people-control input {
+  width: 64px;
+  min-height: 38px;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.people-control input:focus {
+  outline: 2px solid rgba(38, 59, 102, 0.2);
+  border-color: var(--accent);
+}
+
+.per-person-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.per-person-value {
+  margin: 4px 0 0;
+  font-size: 20px;
+  line-height: 1.3;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.per-person-foot {
+  margin: 12px 0 0;
+  color: var(--sub);
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+
+@media (max-width: 380px) {
+  .per-person { padding: 16px; }
+  .per-person-head { align-items: flex-start; }
+  .per-person-grid { gap: 10px; }
+  .per-person-value { font-size: 17px; }
+  .people-control { gap: 5px; }
+  .people-control input { width: 56px; }
+}
