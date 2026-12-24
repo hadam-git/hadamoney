@@ -14,7 +14,7 @@ const DEMO_DEL = [
   { id: 1, original_id: 9, type: 'out', date: '2026-12-12', amount: 5000, name: '중복 등록', memo: null, original_created_at: '2026-12-12T12:00:00+09:00', deleted_at: '2026-12-12T12:05:00+09:00', delete_reason: '같은 내역을 두 번 입력함' }
 ];
 
-const state = { tx: [], deleted: [], filter: 'all', loaded: false };
+const state = { tx: [], deleted: [], filter: 'all', search: '', dateFrom: '', dateTo: '', loaded: false };
 
 const $ = (id) => document.getElementById(id);
 
@@ -116,10 +116,29 @@ function render() {
 function renderList() {
   const ul = $('list');
   ul.replaceChildren();
-  const rows = state.tx.filter((r) => state.filter === 'all' || r.type === state.filter);
+
+  const query = state.search.trim().toLocaleLowerCase('ko-KR');
+  const rows = state.tx.filter((r) => {
+    if (state.filter !== 'all' && r.type !== state.filter) return false;
+    if (query) {
+      const searchable = [r.name, r.memo || ''].join(' ').toLocaleLowerCase('ko-KR');
+      if (!searchable.includes(query)) return false;
+    }
+    if (state.dateFrom && r.date < state.dateFrom) return false;
+    if (state.dateTo && r.date > state.dateTo) return false;
+    return true;
+  });
+
+  $('result-count').textContent = state.loaded ? rows.length + '건 표시' : '';
+  $('reset-filters').hidden = !(state.filter !== 'all' || state.search || state.dateFrom || state.dateTo);
+
   if (!rows.length) {
-    const li = el('li', 'empty', state.loaded ? '표시할 내역이 없어요' : '불러오는 중…');
-    ul.append(li);
+    const message = !state.loaded
+      ? '불러오는 중…'
+      : state.tx.length
+        ? '검색 조건에 맞는 내역이 없어요'
+        : '아직 등록된 내역이 없어요';
+    ul.append(el('li', 'empty', message));
     return;
   }
   rows.forEach((r) => ul.append(rowItem(r, () => openSheet(r, false))));
@@ -219,6 +238,33 @@ $('sheet-close').addEventListener('click', closeSheet);
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });
 $('refresh').addEventListener('click', load);
 $('people-count').addEventListener('input', render);
+$('search-input').addEventListener('input', (e) => {
+  state.search = e.target.value;
+  renderList();
+});
+$('date-from').addEventListener('change', (e) => {
+  state.dateFrom = e.target.value;
+  renderList();
+});
+$('date-to').addEventListener('change', (e) => {
+  state.dateTo = e.target.value;
+  renderList();
+});
+$('reset-filters').addEventListener('click', () => {
+  state.filter = 'all';
+  state.search = '';
+  state.dateFrom = '';
+  state.dateTo = '';
+  $('search-input').value = '';
+  $('date-from').value = '';
+  $('date-to').value = '';
+  document.querySelectorAll('.tab').forEach((tab) => {
+    const active = tab.dataset.filter === 'all';
+    tab.classList.toggle('active', active);
+    tab.setAttribute('aria-selected', active ? 'true' : 'false');
+  });
+  renderList();
+});
 window.addEventListener('hashchange', route);
 
 // 갱신: 열 때, 화면으로 돌아올 때, 열려 있는 동안 60초마다
