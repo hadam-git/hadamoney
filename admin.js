@@ -1,4 +1,4 @@
-// 열린장부 - 관리자 기능 (app.js 위에 덧붙임)
+// Hadamoney - 관리자 기능 (app.js 위에 덧붙임)
 // 로그인, 등록, 수정, 삭제(사유 입력 + 2단계 확인)
 
 (function () {
@@ -19,7 +19,7 @@
   login.innerHTML =
     '<button class="login-toggle" id="login-toggle" type="button" aria-expanded="false" aria-controls="login-content">' +
     '<span class="login-toggle-copy"><strong>관리자 로그인</strong><small>관리자 계정으로 로그인</small></span>' +
-    '<span class="login-chevron" aria-hidden="true">⌄</span>' +
+    '<span class="login-chevron" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>' +
     '</button>' +
     '<div class="login-content" id="login-content" hidden>' +
     '<form id="l-form">' +
