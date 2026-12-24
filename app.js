@@ -1,4 +1,4 @@
-// 열린장부 - 읽기 전용 화면
+// Hadamoney - 읽기 전용 화면
 // config.js 에 값을 넣지 않으면 샘플 데이터로 화면만 미리 볼 수 있습니다.
 
 const DEMO = !SUPABASE_URL || SUPABASE_URL.startsWith('YOUR');

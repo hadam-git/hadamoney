@@ -17,14 +17,31 @@
   // ---------- 요소 만들기 (고정 문구만 innerHTML, 사용자 입력은 textContent 로 처리) ----------
   const login = el('section', 'login-card');
   login.innerHTML =
-    '<h2>관리자 로그인</h2>' +
+    '<button class="login-toggle" id="login-toggle" type="button" aria-expanded="false" aria-controls="login-content">' +
+    '<span class="login-toggle-copy"><strong>관리자 로그인</strong><small>관리자 계정으로 로그인</small></span>' +
+    '<span class="login-chevron" aria-hidden="true">⌄</span>' +
+    '</button>' +
+    '<div class="login-content" id="login-content" hidden>' +
     '<form id="l-form">' +
     '<label>이메일<input id="l-email" type="email" autocomplete="username" required></label>' +
     '<label>비밀번호<input id="l-pw" type="password" autocomplete="current-password" required></label>' +
     '<p class="form-error" id="l-error" role="alert"></p>' +
     '<button class="primary" id="l-submit" type="submit">로그인</button>' +
-    '</form>';
+    '</form>' +
+    '</div>';
   header.after(login);
+
+  gLoginToggleSetup();
+
+  function gLoginToggleSetup() {
+    const toggle = document.getElementById('login-toggle');
+    const content = document.getElementById('login-content');
+    toggle.addEventListener('click', () => {
+      const expanded = toggle.getAttribute('aria-expanded') === 'true';
+      toggle.setAttribute('aria-expanded', expanded ? 'false' : 'true');
+      content.hidden = expanded;
+    });
+  }
 
   const bar = el('div', 'admin-bar');
   bar.innerHTML = '<span>관리자로 로그인됨</span><button type="button" id="logout">로그아웃</button>';

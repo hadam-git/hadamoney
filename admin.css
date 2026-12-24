@@ -122,3 +122,47 @@ input:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 
   color: var(--out);
   font-size: 13.5px;
 }
+
+
+/* Hadamoney 관리자 로그인 접기 */
+.login-card {
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(25, 39, 65, 0.045);
+}
+.login-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  padding: 17px 20px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+.login-toggle-copy { display: grid; gap: 3px; }
+.login-toggle-copy strong { font-size: 15px; font-weight: 700; }
+.login-toggle-copy small { color: var(--sub); font-size: 12.5px; }
+.login-chevron {
+  flex: none;
+  color: var(--sub);
+  font-size: 22px;
+  line-height: 1;
+  transition: transform .18s ease;
+}
+.login-toggle[aria-expanded="true"] .login-chevron { transform: rotate(180deg); }
+.login-content {
+  padding: 4px 20px 20px;
+  border-top: 1px solid var(--line);
+}
+.login-content[hidden] { display: none !important; }
+.login-content form { padding-top: 14px; }
+.login-card:focus-within { border-color: #cbd5e1; }
+@media (prefers-reduced-motion: reduce) {
+  .login-chevron { transition: none; }
+}
