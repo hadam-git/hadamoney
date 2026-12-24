@@ -1,10 +1,10 @@
 :root {
-  --bg: #ffffff;
-  --surface: #f5f6f8;
-  --line: #e8eaee;
-  --text: #14171f;
+  --bg: #fbfcfe;
+  --surface: #f3f5f8;
+  --line: #e7ebf0;
+  --text: #171b24;
   --sub: #6b7280;
-  --accent: #1e3a8a;
+  --accent: #263b66;
   --in: #17794a;
   --out: #c2362b;
   --radius: 20px;
