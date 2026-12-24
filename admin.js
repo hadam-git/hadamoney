@@ -1,0 +1,245 @@
+// 열린장부 - 관리자 기능 (app.js 위에 덧붙임)
+// 로그인, 등록, 수정, 삭제(사유 입력 + 2단계 확인)
+
+(function () {
+  if (DEMO) {
+    showBanner('관리자 기능을 쓰려면 config.js 에 Supabase 값을 넣어 주세요.');
+    return;
+  }
+
+  let session = null;
+  let editing = null; // 수정 중인 내역(없으면 신규 등록)
+  let formType = 'in';
+
+  const wrap = document.querySelector('.wrap');
+  const header = document.querySelector('.top');
+
+  // ---------- 요소 만들기 (고정 문구만 innerHTML, 사용자 입력은 textContent 로 처리) ----------
+  const login = el('section', 'login-card');
+  login.innerHTML =
+    '<h2>관리자 로그인</h2>' +
+    '<form id="l-form">' +
+    '<label>이메일<input id="l-email" type="email" autocomplete="username" required></label>' +
+    '<label>비밀번호<input id="l-pw" type="password" autocomplete="current-password" required></label>' +
+    '<p class="form-error" id="l-error" role="alert"></p>' +
+    '<button class="primary" id="l-submit" type="submit">로그인</button>' +
+    '</form>';
+  header.after(login);
+
+  const bar = el('div', 'admin-bar');
+  bar.innerHTML = '<span>관리자로 로그인됨</span><button type="button" id="logout">로그아웃</button>';
+  bar.hidden = true;
+  login.after(bar);
+
+  const fab = el('button', 'fab', '＋');
+  fab.type = 'button';
+  fab.hidden = true;
+  fab.setAttribute('aria-label', '내역 등록');
+  document.body.append(fab);
+
+  const aOver = el('div', 'overlay a-over');
+  aOver.hidden = true;
+
+  const formSheet = el('div', 'sheet a-sheet');
+  formSheet.hidden = true;
+  formSheet.setAttribute('role', 'dialog');
+  formSheet.setAttribute('aria-modal', 'true');
+  formSheet.innerHTML =
+    '<div class="grip" aria-hidden="true"></div>' +
+    '<h3 id="f-title">내역 등록</h3>' +
+    '<form id="f-form" novalidate>' +
+    '<div class="seg"><button type="button" class="seg-btn active" data-type="in">입금</button><button type="button" class="seg-btn" data-type="out">지출</button></div>' +
+    '<label>금액<input id="f-amount" inputmode="numeric" autocomplete="off" placeholder="0"></label>' +
+    '<p class="hint" id="f-hint"></p>' +
+    '<label><span id="f-name-label">입금자 이름</span><input id="f-name" maxlength="50" autocomplete="off"></label>' +
+    '<label>날짜<input id="f-date" type="date"></label>' +
+    '<label>메모 (선택)<input id="f-memo" maxlength="200" autocomplete="off"></label>' +
+    '<p class="form-error" id="f-error" role="alert"></p>' +
+    '<button class="primary" id="f-submit" type="submit">등록</button>' +
+    '<button class="close" id="f-cancel" type="button">취소</button>' +
+    '</form>';
+
+  const delSheet = el('div', 'sheet a-sheet');
+  delSheet.hidden = true;
+  delSheet.setAttribute('role', 'dialog');
+  delSheet.setAttribute('aria-modal', 'true');
+  delSheet.innerHTML =
+    '<div class="grip" aria-hidden="true"></div>' +
+    '<h3>이 내역을 삭제할까요?</h3>' +
+    '<p class="sheet-amount" id="d-summary"></p>' +
+    '<p class="warn">삭제해도 내용은 \'삭제 기록\'에 그대로 공개됩니다. 단순 오타는 삭제 대신 수정해 주세요.</p>' +
+    '<label>삭제 사유 (선택)<input id="d-reason" maxlength="100" autocomplete="off"></label>' +
+    '<label>확인을 위해 금액을 직접 입력하세요<input id="d-confirm" inputmode="numeric" autocomplete="off"></label>' +
+    '<p class="form-error" id="d-error" role="alert"></p>' +
+    '<button class="danger" id="d-submit" type="button" disabled>삭제</button>' +
+    '<button class="close" id="d-cancel" type="button">취소</button>';
+
+  document.body.append(aOver, formSheet, delSheet);
+
+  const g = (id) => document.getElementById(id);
+
+  // ---------- 로그인 상태 ----------
+  function applyAuth(s) {
+    session = s;
+    login.hidden = !!s;
+    bar.hidden = !s;
+    fab.hidden = !s;
+  }
+  db.auth.getSession().then((r) => applyAuth(r.data.session));
+  db.auth.onAuthStateChange((_e, s) => applyAuth(s));
+
+  g('l-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = g('l-submit');
+    btn.disabled = true;
+    g('l-error').textContent = '';
+    const { error } = await db.auth.signInWithPassword({
+      email: g('l-email').value.trim(),
+      password: g('l-pw').value
+    });
+    btn.disabled = false;
+    if (error) g('l-error').textContent = '이메일 또는 비밀번호가 맞지 않습니다.';
+    else g('l-pw').value = '';
+  });
+
+  g('logout').addEventListener('click', () => db.auth.signOut());
+
+  // ---------- 상세 시트에 수정/삭제 버튼 붙이기 ----------
+  const baseOpenSheet = openSheet;
+  openSheet = function (r, isDeleted) {
+    baseOpenSheet(r, isDeleted);
+    const old = document.querySelector('#sheet .admin-actions');
+    if (old) old.remove();
+    if (!session || isDeleted) return;
+    const box = el('div', 'admin-actions');
+    const editBtn = el('button', 'edit', '수정');
+    const delBtn = el('button', 'del', '삭제');
+    editBtn.type = 'button';
+    delBtn.type = 'button';
+    editBtn.addEventListener('click', () => openForm(r));
+    delBtn.addEventListener('click', () => openDelete(r));
+    box.append(editBtn, delBtn);
+    g('sheet').insertBefore(box, g('sheet-close'));
+  };
+
+  // ---------- 공통 ----------
+  function todayStr() {
+    const d = new Date();
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  }
+  const digits = (v) => v.replace(/[^0-9]/g, '');
+
+  function closeAdmin() {
+    aOver.hidden = true;
+    formSheet.hidden = true;
+    delSheet.hidden = true;
+  }
+  aOver.addEventListener('click', closeAdmin);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAdmin(); });
+
+  // ---------- 등록 / 수정 ----------
+  function setType(t) {
+    formType = t;
+    formSheet.querySelectorAll('.seg-btn').forEach((b) => b.classList.toggle('active', b.dataset.type === t));
+    g('f-name-label').textContent = t === 'in' ? '입금자 이름' : '사용처';
+  }
+  formSheet.querySelectorAll('.seg-btn').forEach((b) => b.addEventListener('click', () => setType(b.dataset.type)));
+
+  g('f-amount').addEventListener('input', () => {
+    const d = digits(g('f-amount').value);
+    g('f-hint').textContent = d ? won(Number(d)) : '';
+  });
+
+  function openForm(r) {
+    editing = r || null;
+    closeSheet(); // 상세 시트 닫기
+    g('f-title').textContent = r ? '내역 수정' : '내역 등록';
+    g('f-submit').textContent = r ? '수정 저장' : '등록';
+    g('f-error').textContent = '';
+    setType(r ? r.type : 'in');
+    g('f-amount').value = r ? String(r.amount) : '';
+    g('f-hint').textContent = r ? won(r.amount) : '';
+    g('f-name').value = r ? r.name : '';
+    g('f-date').value = r ? r.date : todayStr();
+    g('f-memo').value = r && r.memo ? r.memo : '';
+    aOver.hidden = false;
+    formSheet.hidden = false;
+    g('f-amount').focus();
+  }
+
+  fab.addEventListener('click', () => openForm(null));
+  g('f-cancel').addEventListener('click', closeAdmin);
+
+  g('f-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const err = g('f-error');
+    const amount = parseInt(digits(g('f-amount').value), 10);
+    const name = g('f-name').value.trim();
+    const date = g('f-date').value;
+    const memo = g('f-memo').value.trim();
+
+    if (!amount || amount < 1 || amount > 2000000000) { err.textContent = '금액을 올바르게 입력해 주세요.'; return; }
+    if (!name) { err.textContent = formType === 'in' ? '입금자 이름을 입력해 주세요.' : '사용처를 입력해 주세요.'; return; }
+    if (!date) { err.textContent = '날짜를 선택해 주세요.'; return; }
+
+    const row = { type: formType, amount, name, date, memo: memo || null };
+    const btn = g('f-submit');
+    btn.disabled = true;
+    err.textContent = '';
+
+    let res;
+    if (editing) {
+      // select() 를 붙여서, 권한 때문에 0건이 수정된 경우도 알아챈다
+      res = await db.from('transactions').update(row).eq('id', editing.id).select();
+      if (!res.error && (!res.data || res.data.length === 0)) res.error = { message: '수정 권한이 없거나 내역을 찾을 수 없어요.' };
+    } else {
+      res = await db.from('transactions').insert(row).select();
+    }
+    btn.disabled = false;
+
+    if (res.error) {
+      err.textContent = '저장하지 못했어요: ' + res.error.message;
+      return;
+    }
+    closeAdmin();
+    await load();
+  });
+
+  // ---------- 삭제 (사유 + 금액 입력 확인) ----------
+  let deleting = null;
+
+  function openDelete(r) {
+    deleting = r;
+    closeSheet();
+    g('d-summary').textContent = r.name + '  ' + signed(r);
+    g('d-reason').value = '';
+    g('d-confirm').value = '';
+    g('d-error').textContent = '';
+    g('d-submit').disabled = true;
+    aOver.hidden = false;
+    delSheet.hidden = false;
+    g('d-reason').focus();
+  }
+
+  g('d-confirm').addEventListener('input', () => {
+    g('d-submit').disabled = !(deleting && digits(g('d-confirm').value) === String(deleting.amount));
+  });
+  g('d-cancel').addEventListener('click', closeAdmin);
+
+  g('d-submit').addEventListener('click', async () => {
+    if (!deleting) return;
+    const btn = g('d-submit');
+    btn.disabled = true;
+    g('d-error').textContent = '';
+    const reason = g('d-reason').value.trim();
+    const { error } = await db.rpc('delete_transaction', { p_id: deleting.id, p_reason: reason || null });
+    if (error) {
+      g('d-error').textContent = '삭제하지 못했어요: ' + error.message;
+      btn.disabled = false;
+      return;
+    }
+    deleting = null;
+    closeAdmin();
+    await load();
+  });
+})();
