@@ -94,6 +94,10 @@ function render() {
   $('total-in').textContent = state.loaded ? won(totalIn) : '-';
   $('total-out').textContent = state.loaded ? won(totalOut) : '-';
 
+  const people = Math.max(1, Math.min(999, Math.floor(Number($('people-count').value) || 9)));
+  $('per-person-balance').textContent = state.loaded ? won(Math.round((totalIn - totalOut) / people)) : '-';
+  $('per-person-out').textContent = state.loaded ? won(Math.round(totalOut / people)) : '-';
+
   // 마지막 업데이트 = 데이터가 마지막으로 바뀐 시각(등록·수정·삭제 중 가장 늦은 것)
   const stamps = [
     ...state.tx.map((r) => new Date(r.updated_at)),
@@ -214,6 +218,7 @@ $('overlay').addEventListener('click', closeSheet);
 $('sheet-close').addEventListener('click', closeSheet);
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });
 $('refresh').addEventListener('click', load);
+$('people-count').addEventListener('input', render);
 window.addEventListener('hashchange', route);
 
 // 갱신: 열 때, 화면으로 돌아올 때, 열려 있는 동안 60초마다
