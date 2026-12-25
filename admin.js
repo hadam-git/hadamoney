@@ -95,6 +95,23 @@
 
   document.body.append(aOver, formSheet, delSheet);
 
+  // 모바일 키보드가 열릴 때 관리자 시트를 보이는 화면 높이에 맞춘다.
+  function syncVisualViewport() {
+    const viewport = window.visualViewport;
+    if (!viewport) return;
+    const bottomInset = Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop);
+    document.documentElement.style.setProperty('--visual-viewport-height', viewport.height + 'px');
+    document.documentElement.style.setProperty('--visual-viewport-bottom', bottomInset + 'px');
+  }
+
+  syncVisualViewport();
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', syncVisualViewport);
+    window.visualViewport.addEventListener('scroll', syncVisualViewport);
+  }
+  window.addEventListener('resize', syncVisualViewport);
+
+
   const g = (id) => document.getElementById(id);
 
   // ---------- 로그인 상태 ----------
