@@ -514,3 +514,62 @@ dl { margin: 0; }
   .date-filters { gap: 6px; }
   .date-filters input { padding: 8px 5px; font-size: 12px; }
 }
+
+
+/* 모바일 사용성 보강 */
+.search-field input { font-size: 16px; }
+
+.row-name { min-width: 0; }
+.row-name span.t { min-width: 0; }
+.row-amount {
+  max-width: 48%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: clamp(13px, 3.8vw, 16px);
+}
+
+.icon-btn,
+.tab,
+.filter-meta button,
+.deleted-link,
+.close {
+  min-height: 44px;
+}
+
+.row { min-height: 68px; }
+.back { min-height: 44px; padding: 8px 0; }
+
+button,
+a,
+input,
+select,
+textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+@media (max-width: 380px) {
+  .wrap { padding-right: 16px; padding-left: 16px; }
+  .summary { padding: 20px; }
+  .balance { font-size: clamp(29px, 9vw, 36px); }
+  .row { gap: 8px; padding: 15px 0; }
+  .row-amount { max-width: 46%; }
+  .date-filters {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px;
+  }
+  .date-filters > span { display: none; }
+  .date-filters input {
+    min-height: 44px;
+    padding: 8px 5px;
+    font-size: 16px;
+  }
+  .search-field { min-height: 48px; }
+  .filter-meta button { padding-top: 8px; padding-bottom: 8px; }
+}
