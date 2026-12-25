@@ -175,69 +175,6 @@ input:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 
 }
 
 
-/* 인원별 예산 계산 */
-.per-person {
-  margin-top: 14px;
-  padding: 18px 20px 14px;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: #fff;
-}
-.per-person-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-.per-person-note {
-  margin: 3px 0 0;
-  color: var(--sub);
-  font-size: 12px;
-}
-.people-control {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex: none;
-  margin: 0;
-  color: var(--sub);
-  font-size: 13px;
-}
-.people-control input {
-  width: 76px;
-  margin: 0;
-  padding: 8px 9px;
-  text-align: center;
-  font-size: 15px;
-  font-weight: 700;
-}
-.per-person-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  margin-top: 18px;
-  padding-top: 14px;
-  border-top: 1px solid var(--line);
-}
-.per-person-value {
-  margin: 4px 0 0;
-  font-size: 19px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.02em;
-}
-.per-person-foot {
-  margin: 12px 0 0;
-  color: var(--sub);
-  font-size: 11.5px;
-}
-@media (max-width: 380px) {
-  .per-person { padding-right: 15px; padding-left: 15px; }
-  .people-control { gap: 5px; }
-  .people-control input { width: 66px; }
-  .per-person-value { font-size: 17px; }
-}
-
 /* 거래 등록 화면 */
 .a-sheet .entry-intro { margin: 0 0 18px; color: var(--sub); font-size: 14px; }
 .a-sheet .entry-required { color: var(--sub); font-size: 12px; font-weight: 400; }
@@ -245,3 +182,49 @@ input:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 
 .a-sheet #f-form .seg-btn { flex: 1; }
 .a-sheet #f-form .seg-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .a-sheet #f-form .primary { margin-top: 4px; }
+
+
+/* 모바일 관리자 조작 및 키보드 대응 */
+.login-toggle,
+.admin-bar button,
+.admin-actions button,
+.seg-btn,
+.primary,
+.danger,
+.a-sheet .close {
+  min-height: 44px;
+}
+
+.admin-bar { gap: 12px; }
+.admin-bar button { padding: 8px 4px; }
+.admin-actions { gap: 10px; }
+.admin-actions button { padding: 12px; }
+.fab { min-width: 56px; min-height: 56px; }
+
+.sheet.a-sheet {
+  bottom: var(--visual-viewport-bottom, 0px);
+  max-height: calc(var(--visual-viewport-height, 85dvh) - 16px);
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: calc(20px + env(safe-area-inset-bottom));
+}
+
+.a-sheet input,
+.a-sheet textarea,
+.login-content input {
+  min-height: 48px;
+  font-size: 16px;
+}
+
+.a-sheet #f-amount { min-height: 54px; }
+.a-sheet .primary,
+.a-sheet .danger,
+.a-sheet .close { min-height: 48px; }
+
+@media (max-width: 380px) {
+  .login-toggle { padding-right: 14px; padding-left: 14px; }
+  .login-content { padding-right: 14px; padding-left: 14px; }
+  .a-sheet { padding-right: 18px; padding-left: 18px; }
+  .a-sheet #f-amount { font-size: 21px; }
+  .admin-actions button { font-size: 14px; }
+}
