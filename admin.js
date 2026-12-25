@@ -216,14 +216,12 @@
   g('f-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const err = g('f-error');
-    const amountText = amountField.value;
-    const amount = /^[0-9]+(?:,[0-9]{3})*$/.test(amountText)
-      ? Number(amountText.replace(/,/g, '')) : NaN;
+    const amount = parseInt(digits(g('f-amount').value), 10);
     const name = g('f-name').value.trim();
     const date = g('f-date').value;
     const memo = g('f-memo').value.trim();
 
-    if (!Number.isSafeInteger(amount) || amount < 1 || amount > maxAmount) { err.textContent = '금액은 1원부터 2,000,000,000원까지 숫자로 입력해 주세요.'; amountField.focus(); return; }
+    if (!amount || amount < 1 || amount > 2000000000) { err.textContent = '금액을 올바르게 입력해 주세요.'; return; }
     if (!name) { err.textContent = formType === 'in' ? '입금자 이름을 입력해 주세요.' : '사용처를 입력해 주세요.'; g('f-name').focus(); return; }
     if (!date) { err.textContent = '날짜를 선택해 주세요.'; g('f-date').focus(); return; }
 
