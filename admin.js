@@ -166,6 +166,7 @@
 
   const amountField = g('f-amount');
   const maxAmount = 2000000000;
+  let isSaving = false;
   function formatAmount(value) {
     return Number(value).toLocaleString('ko-KR');
   }
@@ -215,6 +216,7 @@
 
   g('f-form').addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (isSaving) return;
     const err = g('f-error');
     const amount = parseInt(digits(g('f-amount').value), 10);
     const name = g('f-name').value.trim();
@@ -227,25 +229,35 @@
 
     const row = { type: formType, amount, name, date, memo: memo || null };
     const btn = g('f-submit');
+    const originalLabel = btn.textContent;
+    isSaving = true;
     btn.disabled = true;
+    btn.textContent = '저장 중...';
     err.textContent = '';
 
-    let res;
-    if (editing) {
-      // select() 를 붙여서, 권한 때문에 0건이 수정된 경우도 알아챈다
-      res = await db.from('transactions').update(row).eq('id', editing.id).select();
-      if (!res.error && (!res.data || res.data.length === 0)) res.error = { message: '수정 권한이 없거나 내역을 찾을 수 없어요.' };
-    } else {
-      res = await db.from('transactions').insert(row).select();
-    }
-    btn.disabled = false;
+    try {
+      let res;
+      if (editing) {
+        // select() 를 붙여서, 권한 때문에 0건이 수정된 경우도 알아챈다
+        res = await db.from('transactions').update(row).eq('id', editing.id).select();
+        if (!res.error && (!res.data || res.data.length === 0)) res.error = { message: '수정 권한이 없거나 내역을 찾을 수 없어요.' };
+      } else {
+        res = await db.from('transactions').insert(row).select();
+      }
 
-    if (res.error) {
-      err.textContent = '저장하지 못했어요: ' + res.error.message;
-      return;
+      if (res.error) {
+        err.textContent = '저장하지 못했어요: ' + res.error.message;
+        return;
+      }
+      closeAdmin();
+      await load();
+    } catch (error) {
+      err.textContent = '저장하지 못했어요: ' + (error && error.message ? error.message : '잠시 후 다시 시도해 주세요.');
+    } finally {
+      isSaving = false;
+      btn.disabled = false;
+      btn.textContent = originalLabel;
     }
-    closeAdmin();
-    await load();
   });
 
   // ---------- 삭제 (사유 + 금액 입력 확인) ----------
