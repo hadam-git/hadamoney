@@ -64,13 +64,14 @@
   formSheet.innerHTML =
     '<div class="grip" aria-hidden="true"></div>' +
     '<h3 id="f-title">내역 등록</h3>' +
+    '<p class="entry-intro">함께 쓰는 예산의 입금과 지출을 기록해요.</p>' +
     '<form id="f-form" novalidate>' +
-    '<div class="seg"><button type="button" class="seg-btn active" data-type="in">입금</button><button type="button" class="seg-btn" data-type="out">지출</button></div>' +
-    '<label>금액<input id="f-amount" inputmode="numeric" autocomplete="off" placeholder="0"></label>' +
+    '<div class="seg" role="group" aria-label="거래 유형"><button type="button" class="seg-btn active" data-type="in" aria-pressed="true">입금</button><button type="button" class="seg-btn" data-type="out" aria-pressed="false">지출</button></div>' +
+    '<label>금액 <span class="entry-required">(필수)</span><input id="f-amount" inputmode="numeric" autocomplete="off" placeholder="0" required></label>' +
     '<p class="hint" id="f-hint"></p>' +
-    '<label><span id="f-name-label">입금자 이름</span><input id="f-name" maxlength="50" autocomplete="off"></label>' +
-    '<label>날짜<input id="f-date" type="date"></label>' +
-    '<label>메모 (선택)<input id="f-memo" maxlength="200" autocomplete="off"></label>' +
+    '<label><span id="f-name-label">입금자 이름</span> <span class="entry-required">(필수)</span><input id="f-name" maxlength="50" autocomplete="off" placeholder="예: 홍길동" required></label>' +
+    '<label>날짜 <span class="entry-required">(필수)</span><input id="f-date" type="date" required></label>' +
+    '<label>메모 (선택)<input id="f-memo" maxlength="200" autocomplete="off" placeholder="필요한 내용을 남겨 주세요"></label>' +
     '<p class="form-error" id="f-error" role="alert"></p>' +
     '<button class="primary" id="f-submit" type="submit">등록</button>' +
     '<button class="close" id="f-cancel" type="button">취소</button>' +
@@ -157,8 +158,9 @@
   // ---------- 등록 / 수정 ----------
   function setType(t) {
     formType = t;
-    formSheet.querySelectorAll('.seg-btn').forEach((b) => b.classList.toggle('active', b.dataset.type === t));
+    formSheet.querySelectorAll('.seg-btn').forEach((b) => { b.classList.toggle('active', b.dataset.type === t); b.setAttribute('aria-pressed', String(b.dataset.type === t)); });
     g('f-name-label').textContent = t === 'in' ? '입금자 이름' : '사용처';
+    g('f-name').placeholder = t === 'in' ? '예: 홍길동' : '예: 마트, 숙소';
   }
   formSheet.querySelectorAll('.seg-btn').forEach((b) => b.addEventListener('click', () => setType(b.dataset.type)));
 
@@ -171,6 +173,7 @@
     editing = r || null;
     closeSheet(); // 상세 시트 닫기
     g('f-title').textContent = r ? '내역 수정' : '내역 등록';
+    formSheet.querySelector('.entry-intro').textContent = r ? '기존 입금 또는 지출 내용을 수정해요.' : '함께 쓰는 예산의 입금과 지출을 기록해요.';
     g('f-submit').textContent = r ? '수정 저장' : '등록';
     g('f-error').textContent = '';
     setType(r ? r.type : 'in');
