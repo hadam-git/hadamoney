@@ -168,7 +168,7 @@
     delSheet.hidden = true;
     if (force || !editing) editBaseline = null;
   }
-  aOver.addEventListener('click', closeAdmin);
+  aOver.addEventListener('click', () => closeAdmin());
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAdmin(); });
 
   // ---------- 등록 / 수정 ----------
@@ -229,7 +229,7 @@
   }
 
   fab.addEventListener('click', () => openForm(null));
-  g('f-cancel').addEventListener('click', closeAdmin);
+  g('f-cancel').addEventListener('click', () => closeAdmin());
 
   g('f-form').addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -299,7 +299,7 @@
   g('d-confirm').addEventListener('input', () => {
     g('d-submit').disabled = isDeleting || !(deleting && digits(g('d-confirm').value) === String(deleting.amount));
   });
-  g('d-cancel').addEventListener('click', closeAdmin);
+  g('d-cancel').addEventListener('click', () => closeAdmin());
 
   g('d-submit').addEventListener('click', async () => {
     if (!deleting || isDeleting) return;
