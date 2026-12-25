@@ -262,6 +262,7 @@
 
   // ---------- 삭제 (사유 + 금액 입력 확인) ----------
   let deleting = null;
+  let isDeleting = false;
 
   function openDelete(r) {
     deleting = r;
@@ -277,24 +278,35 @@
   }
 
   g('d-confirm').addEventListener('input', () => {
-    g('d-submit').disabled = !(deleting && digits(g('d-confirm').value) === String(deleting.amount));
+    g('d-submit').disabled = isDeleting || !(deleting && digits(g('d-confirm').value) === String(deleting.amount));
   });
   g('d-cancel').addEventListener('click', closeAdmin);
 
   g('d-submit').addEventListener('click', async () => {
-    if (!deleting) return;
+    if (!deleting || isDeleting) return;
     const btn = g('d-submit');
+    const originalLabel = btn.textContent;
+    isDeleting = true;
     btn.disabled = true;
+    btn.textContent = '삭제 중...';
     g('d-error').textContent = '';
     const reason = g('d-reason').value.trim();
-    const { error } = await db.rpc('delete_transaction', { p_id: deleting.id, p_reason: reason || null });
-    if (error) {
-      g('d-error').textContent = '삭제하지 못했어요: ' + error.message;
-      btn.disabled = false;
-      return;
+
+    try {
+      const { error } = await db.rpc('delete_transaction', { p_id: deleting.id, p_reason: reason || null });
+      if (error) {
+        g('d-error').textContent = '삭제하지 못했어요: ' + error.message;
+        return;
+      }
+      deleting = null;
+      closeAdmin();
+      await load();
+    } catch (error) {
+      g('d-error').textContent = '삭제하지 못했어요: ' + (error && error.message ? error.message : '잠시 후 다시 시도해 주세요.');
+    } finally {
+      isDeleting = false;
+      btn.textContent = originalLabel;
+      btn.disabled = !(deleting && digits(g('d-confirm').value) === String(deleting.amount));
     }
-    deleting = null;
-    closeAdmin();
-    await load();
   });
 })();
