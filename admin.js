@@ -9,6 +9,7 @@
 
   let session = null;
   let editing = null; // 수정 중인 내역(없으면 신규 등록)
+  let editBaseline = null;
   let formType = 'in';
 
   const wrap = document.querySelector('.wrap');
@@ -147,10 +148,25 @@
   }
   const digits = (v) => v.replace(/[^0-9]/g, '');
 
-  function closeAdmin() {
+  function currentFormValues() {
+    return {
+      type: formType,
+      amount: g('f-amount').value,
+      name: g('f-name').value,
+      date: g('f-date').value,
+      memo: g('f-memo').value
+    };
+  }
+
+  function closeAdmin(force = false) {
+    if (!force && editing && editBaseline) {
+      const current = JSON.stringify(currentFormValues());
+      if (current !== editBaseline && !window.confirm('수정한 내용이 아직 저장되지 않았어요. 변경 사항을 버리고 닫을까요?')) return;
+    }
     aOver.hidden = true;
     formSheet.hidden = true;
     delSheet.hidden = true;
+    if (force || !editing) editBaseline = null;
   }
   aOver.addEventListener('click', closeAdmin);
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAdmin(); });
@@ -206,6 +222,7 @@
     g('f-name').value = r ? r.name : '';
     g('f-date').value = r ? r.date : todayStr();
     g('f-memo').value = r && r.memo ? r.memo : '';
+    editBaseline = r ? JSON.stringify(currentFormValues()) : null;
     aOver.hidden = false;
     formSheet.hidden = false;
     g('f-amount').focus();
@@ -249,7 +266,9 @@
         err.textContent = '저장하지 못했어요: ' + res.error.message;
         return;
       }
-      closeAdmin();
+      editing = null;
+      editBaseline = null;
+      closeAdmin(true);
       await load();
     } catch (error) {
       err.textContent = '저장하지 못했어요: ' + (error && error.message ? error.message : '잠시 후 다시 시도해 주세요.');
