@@ -159,9 +159,12 @@
   }
 
   function closeAdmin(force = false) {
-    if (!force && editing && editBaseline) {
+    if (!force && editBaseline) {
       const current = JSON.stringify(currentFormValues());
-      if (current !== editBaseline && !window.confirm('수정한 내용이 아직 저장되지 않았어요. 변경 사항을 버리고 닫을까요?')) return;
+      const message = editing
+        ? '수정한 내용이 아직 저장되지 않았어요. 변경 사항을 버리고 닫을까요?'
+        : '작성 중인 내용이 아직 등록되지 않았어요. 입력한 내용을 버리고 닫을까요?';
+      if (current !== editBaseline && !window.confirm(message)) return;
     }
     aOver.hidden = true;
     formSheet.hidden = true;
@@ -222,7 +225,8 @@
     g('f-name').value = r ? r.name : '';
     g('f-date').value = r ? r.date : todayStr();
     g('f-memo').value = r && r.memo ? r.memo : '';
-    editBaseline = r ? JSON.stringify(currentFormValues()) : null;
+    // 신규 등록과 기존 내역 수정 모두 입력 시작 시점의 값을 기준으로 변경 여부를 확인한다.
+    editBaseline = JSON.stringify(currentFormValues());
     aOver.hidden = false;
     formSheet.hidden = false;
     g('f-amount').focus();
