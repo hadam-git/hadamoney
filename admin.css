@@ -228,3 +228,10 @@ input:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 
   .a-sheet #f-amount { font-size: 21px; }
   .admin-actions button { font-size: 14px; }
 }
+
+
+.admin-actions .restore {
+  background: var(--accent);
+  color: #fff;
+}
+.admin-actions button:disabled { opacity: .55; cursor: wait; }
