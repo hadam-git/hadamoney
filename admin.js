@@ -146,15 +146,36 @@
     baseOpenSheet(r, isDeleted);
     const old = document.querySelector('#sheet .admin-actions');
     if (old) old.remove();
-    if (!session || isDeleted) return;
+    if (!session) return;
     const box = el('div', 'admin-actions');
-    const editBtn = el('button', 'edit', '수정');
-    const delBtn = el('button', 'del', '삭제');
-    editBtn.type = 'button';
-    delBtn.type = 'button';
-    editBtn.addEventListener('click', () => openForm(r));
-    delBtn.addEventListener('click', () => openDelete(r));
-    box.append(editBtn, delBtn);
+    if (isDeleted) {
+      const restoreBtn = el('button', 'restore', '이 내역 복구');
+      restoreBtn.type = 'button';
+      restoreBtn.addEventListener('click', async () => {
+        if (!window.confirm('이 삭제 내역을 장부에 복구할까요?')) return;
+        restoreBtn.disabled = true;
+        restoreBtn.textContent = '복구 중...';
+        try {
+          const { error } = await db.rpc('restore_transaction', { p_deleted_id: r.id });
+          if (error) throw error;
+          closeSheet();
+          await load();
+        } catch (error) {
+          window.alert('복구하지 못했어요: ' + (error && error.message ? error.message : '잠시 후 다시 시도해 주세요.'));
+          restoreBtn.disabled = false;
+          restoreBtn.textContent = '이 내역 복구';
+        }
+      });
+      box.append(restoreBtn);
+    } else {
+      const editBtn = el('button', 'edit', '수정');
+      const delBtn = el('button', 'del', '삭제');
+      editBtn.type = 'button';
+      delBtn.type = 'button';
+      editBtn.addEventListener('click', () => openForm(r));
+      delBtn.addEventListener('click', () => openDelete(r));
+      box.append(editBtn, delBtn);
+    }
     g('sheet').insertBefore(box, g('sheet-close'));
   };
 
