@@ -300,7 +300,8 @@ $('download-csv').addEventListener('click', () => {
     return;
   }
 
-  const columns = ['날짜', '구분', '금액', '이름/사용처', '메모'];
+  const balances = getRunningBalances();
+  const columns = ['날짜', '구분', '금액', '거래 후 잔액', '이름/사용처', '메모'];
   const escapeCsv = (value) => '"' + String(value ?? '').replace(/"/g, '""') + '"';
   const lines = [
     columns.map(escapeCsv).join(','),
@@ -308,6 +309,7 @@ $('download-csv').addEventListener('click', () => {
       r.date,
       r.type === 'in' ? '입금' : '지출',
       r.amount,
+      balances.get(r.id) ?? '',
       r.name,
       r.memo || ''
     ].map(escapeCsv).join(','))
