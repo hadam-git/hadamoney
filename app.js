@@ -59,7 +59,7 @@ async function load() {
     } else {
       const [t, d] = await Promise.all([
         db.from('transactions').select('*').order('date', { ascending: false }).order('id', { ascending: false }),
-        db.from('deleted_log').select('*').order('deleted_at', { ascending: false })
+        db.from('deleted_log').select('*').is('restored_at', null).order('deleted_at', { ascending: false })
       ]);
       if (t.error) throw t.error;
       if (d.error) throw d.error;
