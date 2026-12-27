@@ -127,11 +127,29 @@ function getFilteredTransactions() {
   });
 }
 
+function getRunningBalances() {
+  // 전체 거래를 날짜와 등록 ID 오름차순으로 계산해 거래 직후 잔액을 구합니다.
+  // 화면 필터와 관계없이 항상 전체 거래 내역을 기준으로 계산합니다.
+  const chronological = [...state.tx].sort((a, b) =>
+    a.date.localeCompare(b.date) || Number(a.id) - Number(b.id)
+  );
+  const balances = new Map();
+  let balance = 0;
+
+  chronological.forEach((r) => {
+    balance += r.type === 'in' ? Number(r.amount) : -Number(r.amount);
+    balances.set(r.id, balance);
+  });
+
+  return balances;
+}
+
 function renderList() {
   const ul = $('list');
   ul.replaceChildren();
 
   const rows = getFilteredTransactions();
+  const balances = getRunningBalances();
 
   $('result-count').textContent = state.loaded ? rows.length + '건 표시' : '';
   $('reset-filters').hidden = !(state.filter !== 'all' || state.search || state.dateFrom || state.dateTo);
@@ -145,7 +163,7 @@ function renderList() {
     ul.append(el('li', 'empty', message));
     return;
   }
-  rows.forEach((r) => ul.append(rowItem(r, () => openSheet(r, false))));
+  rows.forEach((r) => ul.append(rowItem(r, () => openSheet(r, false), false, balances.get(r.id))));
 }
 
 function renderDeleted() {
@@ -158,7 +176,7 @@ function renderDeleted() {
   state.deleted.forEach((r) => ul.append(rowItem(r, () => openSheet(r, true), true)));
 }
 
-function rowItem(r, onClick, isDeleted) {
+function rowItem(r, onClick, isDeleted, runningBalance) {
   const li = el('li');
   const btn = el('button', 'row');
   btn.type = 'button';
@@ -172,7 +190,13 @@ function rowItem(r, onClick, isDeleted) {
   const sub = fmtDateShort(r.date) + (r.memo ? ' · ' + r.memo : '');
   main.append(el('div', 'row-sub', isDeleted ? sub + ' · ' + fmtTime(r.deleted_at) + ' 삭제' : sub));
 
-  btn.append(main, el('div', 'row-amount ' + r.type, signed(r)));
+  const amountWrap = el('div', 'row-amount-wrap');
+  amountWrap.append(el('div', 'row-amount ' + r.type, signed(r)));
+  if (!isDeleted && runningBalance !== undefined) {
+    amountWrap.append(el('div', 'row-balance', '잔액 ' + won(runningBalance)));
+  }
+
+  btn.append(main, amountWrap);
   btn.addEventListener('click', onClick);
   li.append(btn);
   return li;
