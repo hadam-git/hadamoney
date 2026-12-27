@@ -59,12 +59,12 @@ async function load() {
     } else {
       const [t, d] = await Promise.all([
         db.from('transactions').select('*').order('date', { ascending: false }).order('id', { ascending: false }),
-        db.from('deleted_log').select('*').is('restored_at', null).order('deleted_at', { ascending: false })
+        db.from('deleted_log').select('*').order('deleted_at', { ascending: false })
       ]);
       if (t.error) throw t.error;
       if (d.error) throw d.error;
       state.tx = t.data;
-      state.deleted = d.data;
+      state.deleted = d.data.filter((row) => !row.restored_at);
     }
     state.loaded = true;
     showBanner(DEMO ? '샘플 데이터를 보고 있어요. config.js 에 Supabase 값을 넣으면 실제 내역이 표시됩니다.' : '');
