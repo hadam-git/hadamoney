@@ -113,12 +113,9 @@ function render() {
   $('deleted-link').textContent = '삭제 기록 ' + state.deleted.length + '건 보기';
 }
 
-function renderList() {
-  const ul = $('list');
-  ul.replaceChildren();
-
+function getFilteredTransactions() {
   const query = state.search.trim().toLocaleLowerCase('ko-KR');
-  const rows = state.tx.filter((r) => {
+  return state.tx.filter((r) => {
     if (state.filter !== 'all' && r.type !== state.filter) return false;
     if (query) {
       const searchable = [r.name, r.memo || ''].join(' ').toLocaleLowerCase('ko-KR');
@@ -128,6 +125,13 @@ function renderList() {
     if (state.dateTo && r.date > state.dateTo) return false;
     return true;
   });
+}
+
+function renderList() {
+  const ul = $('list');
+  ul.replaceChildren();
+
+  const rows = getFilteredTransactions();
 
   $('result-count').textContent = state.loaded ? rows.length + '건 표시' : '';
   $('reset-filters').hidden = !(state.filter !== 'all' || state.search || state.dateFrom || state.dateTo);
@@ -265,6 +269,39 @@ $('reset-filters').addEventListener('click', () => {
   });
   renderList();
 });
+$('download-csv').addEventListener('click', () => {
+  const rows = getFilteredTransactions();
+  if (!rows.length) {
+    window.alert('다운로드할 거래 내역이 없어요.');
+    return;
+  }
+
+  const columns = ['날짜', '구분', '금액', '이름/사용처', '메모'];
+  const escapeCsv = (value) => '"' + String(value ?? '').replace(/"/g, '""') + '"';
+  const lines = [
+    columns.map(escapeCsv).join(','),
+    ...rows.map((r) => [
+      r.date,
+      r.type === 'in' ? '입금' : '지출',
+      r.amount,
+      r.name,
+      r.memo || ''
+    ].map(escapeCsv).join(','))
+  ];
+  const csv = '\uFEFF' + lines.join('\r\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  const today = new Date();
+  const stamp = today.getFullYear() + pad(today.getMonth() + 1) + pad(today.getDate());
+  link.href = url;
+  link.download = 'hadamoney-transactions-' + stamp + '.csv';
+  document.body.append(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+});
+
 window.addEventListener('hashchange', route);
 
 // 갱신: 열 때, 화면으로 돌아올 때, 열려 있는 동안 60초마다
